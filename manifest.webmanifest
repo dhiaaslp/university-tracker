@@ -1,0 +1,1 @@
+{"name": "نظام إدارة الجودة والمواءمة", "short_name": "الجودة", "start_url": "./", "scope": "./", "display": "standalone", "background_color": "#102b46", "theme_color": "#102b46", "icons": [{"src": "quality-icon-192.png", "sizes": "192x192", "type": "image/png"}, {"src": "quality-icon.png", "sizes": "512x512", "type": "image/png"}]}
