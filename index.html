@@ -1,0 +1,171 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>متابعة المتطلبات الجامعية</title>
+<style>
+body {
+ font-family: Arial, sans-serif;
+ background: #f0f4f8;
+ margin: 0;
+ padding: 15px;
+}
+h1 {
+ text-align: center;
+ color: #17365d;
+ font-size: 24px;
+}
+.panel {
+ background: white;
+ padding: 18px;
+ border-radius: 12px;
+ margin-bottom: 15px;
+ box-shadow: 0 3px 10px #0001;
+}
+input, select, button {
+ font-size: 16px;
+ padding: 12px;
+ border-radius: 8px;
+ border: 1px solid #ccc;
+ box-sizing: border-box;
+}
+input {
+ width: 100%;
+ margin-bottom: 10px;
+}
+button {
+ background: #17365d;
+ color: white;
+ border: none;
+ cursor: pointer;
+}
+.add {
+ width: 100%;
+}
+.task {
+ padding: 15px;
+ border-radius: 10px;
+ margin: 12px 0;
+}
+.task select {
+ width: 100%;
+ margin: 10px 0;
+}
+.red { background: #fee2e2; }
+.orange { background: #ffedd5; }
+.blue { background: #dbeafe; }
+.green { background: #dcfce7; }
+.delete { background: #dc2626; }
+progress {
+ width: 100%;
+ height: 24px;
+ accent-color: #16a34a;
+}
+#summary {
+ text-align: center;
+ font-weight: bold;
+}
+</style>
+</head>
+<body>
+
+<h1>متابعة المتطلبات الجامعية</h1>
+
+<div class="panel">
+ <div id="summary"></div>
+ <progress id="progress" max="100" value="0"></progress>
+</div>
+
+<div class="panel">
+ <input id="name" placeholder="اكتب اسم المتطلب">
+ <button class="add" onclick="addTask()">إضافة متطلب جديد</button>
+</div>
+
+<div id="tasks"></div>
+
+<script>
+let tasks = JSON.parse(localStorage.getItem("tasks") || "null") || [
+ {name:"الخطة الدراسية",status:0},
+ {name:"توصيف المساقات",status:0},
+ {name:"الأبحاث العلمية",status:0},
+ {name:"ملفات الاعتماد الأكاديمي",status:0}
+];
+
+const labels = [
+ "غير متوفر",
+ "بحاجة إلى تجهيز",
+ "متوفر وبحاجة إلى إرفاق",
+ "جاهز للتسليم"
+];
+
+const colors = ["red","orange","blue","green"];
+
+function render() {
+ const container = document.getElementById("tasks");
+ container.replaceChildren();
+
+ tasks.forEach((task,i)=>{
+  const div = document.createElement("div");
+  div.className = "task " + colors[task.status];
+
+  const title = document.createElement("strong");
+  title.textContent = task.name;
+  div.appendChild(title);
+
+  const select = document.createElement("select");
+
+  labels.forEach((label,j)=>{
+   const option = document.createElement("option");
+   option.value = j;
+   option.textContent = label;
+   select.appendChild(option);
+  });
+
+  select.value = task.status;
+  select.onchange = ()=>{
+   tasks[i].status = Number(select.value);
+   render();
+  };
+
+  div.appendChild(select);
+
+  const button = document.createElement("button");
+  button.className = "delete";
+  button.textContent = "حذف";
+  button.onclick = ()=>{
+   if(confirm("هل تريد حذف هذا المتطلب؟")){
+    tasks.splice(i,1);
+    render();
+   }
+  };
+
+  div.appendChild(button);
+  container.appendChild(div);
+ });
+
+ const done = tasks.filter(t=>t.status===3).length;
+ const percent = tasks.length ?
+ Math.round(done/tasks.length*100) : 0;
+
+ document.getElementById("summary").textContent =
+ "نسبة الإنجاز: "+percent+"% — "+done+" من "+tasks.length;
+
+ document.getElementById("progress").value = percent;
+
+ localStorage.setItem("tasks",JSON.stringify(tasks));
+}
+
+function addTask(){
+ const input = document.getElementById("name");
+ if(!input.value.trim()) return;
+ tasks.push({name:input.value.trim(),status:0});
+ input.value="";
+ render();
+}
+
+render();
+</script>
+</body>
+</html>
